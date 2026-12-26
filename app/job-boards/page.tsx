@@ -5,6 +5,7 @@ import { JOB_BOARDS } from "@/lib/job-boards";
 import { headline, pageWidth } from "@/lib/styles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/job-boards" },
   title: "Job boards, Newsroom Jobs",
   description: "Journalism job boards worth bookmarking.",
 };

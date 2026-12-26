@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { headline, pageWidth, textLink } from "@/lib/styles";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About, Newsroom Jobs",
   description: "Who built Newsroom Jobs, and why.",
 };

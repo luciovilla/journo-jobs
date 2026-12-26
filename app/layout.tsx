@@ -4,6 +4,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { Schibsted_Grotesk } from "next/font/google";
 
+import { SITE_URL } from "@/lib/site";
 import { Footer } from "./components/Footer";
 
 const schibsted = Schibsted_Grotesk({
@@ -16,7 +17,7 @@ const description =
   "Open newsroom jobs from news organizations, gathered in one place.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jobs.luciovilla.com"),
+  metadataBase: new URL(SITE_URL),
   title: siteName,
   description,
   openGraph: {

@@ -1,8 +1,8 @@
 # Newsroom Jobs
 
-Open newsroom jobs from news organizations, gathered in one place. Built by [Lucio Villa](https://www.luciovilla.com/).
+Open newsroom jobs from news organizations, gathered in one place. Made by [Villa Studio](https://villa.studio/).
 
-**Live site:** [jobs.luciovilla.com](https://jobs.luciovilla.com/)
+**Live site:** [newsroomjobs.villa.studio](https://newsroomjobs.villa.studio/)
 
 ## What it does
 
@@ -12,7 +12,7 @@ Open newsroom jobs from news organizations, gathered in one place. Built by [Luc
 - Saves jobs in the reader's own browser, with no account
 - Links straight to the employer's own posting
 - Warns readers when the listings have not been refreshed lately
-- Points to [other job boards](https://jobs.luciovilla.com/job-boards) worth checking
+- Points to [other job boards](https://newsroomjobs.villa.studio/job-boards) worth checking
 
 "Added" is the day this site first found a job. The employer may have posted it earlier.
 
