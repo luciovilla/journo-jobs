@@ -1,7 +1,15 @@
 export const JOB_BOARDS = [
   {
+    name: "Apple",
+    url: "https://jobs.apple.com/en-us/search?search=editor",
+  },
+  {
     name: "Associated Press",
     url: "https://careers.ap.org/go/View-All-Jobs/4304700/",
+  },
+  {
+    name: "The Atlantic",
+    url: "https://atlanticmedia.wd1.myworkdayjobs.com/Careers",
   },
   {
     name: "Axios",
@@ -24,6 +32,18 @@ export const JOB_BOARDS = [
     url: "https://job-boards.greenhouse.io/insider",
   },
   {
+    name: "Capital B",
+    url: "https://capitalbnews.org/capital-b-careers/",
+  },
+  {
+    name: "Chicago Public Media (WBEZ, Chicago Sun-Times)",
+    url: "https://job-boards.greenhouse.io/cpm",
+  },
+  {
+    name: "Cincinnati Public Radio",
+    url: "https://www.cinradio.org/careers/",
+  },
+  {
     name: "City Cast",
     url: "https://apply.workable.com/city-cast/",
   },
@@ -37,7 +57,11 @@ export const JOB_BOARDS = [
   },
   {
     name: "Condé Nast",
-    url: "https://condenast.wd5.myworkdayjobs.com/CondeCareers?locationCountry=bc33aa3152ec42d4995f4791a106ed09",
+    url: "https://condenast.wd115.myworkdayjobs.com/CondeCareers?locationCountry=bc33aa3152ec42d4995f4791a106ed09",
+  },
+  {
+    name: "The Connecticut Mirror",
+    url: "https://ctmirror.org/work-for-us/",
   },
   {
     name: "Crooked Media",
@@ -64,6 +88,10 @@ export const JOB_BOARDS = [
     url: "https://job-boards.greenhouse.io/forbes",
   },
   {
+    name: "Forbidden Stories",
+    url: "https://forbiddenstories.org/about-us/organization/job-opportunities/",
+  },
+  {
     name: "The Free Press",
     url: "https://jobs.lever.co/thefp",
   },
@@ -80,6 +108,10 @@ export const JOB_BOARDS = [
     url: "https://eevd.fa.us6.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs",
   },
   {
+    name: "The Hechinger Report",
+    url: "https://hechingerreport.org/jobs/",
+  },
+  {
     name: "L.A. Material",
     url: "https://lamaterial.com/jobs",
   },
@@ -92,6 +124,10 @@ export const JOB_BOARDS = [
     url: "https://myworkdaycenter.wd5.myworkdayjobs.com/MNG",
   },
   {
+    name: "More Perfect Union",
+    url: "https://ats.rippling.com/more-perfect-union-action/jobs",
+  },
+  {
     name: "Morning Brew",
     url: "https://jobs.lever.co/morningbrew",
   },
@@ -100,16 +136,20 @@ export const JOB_BOARDS = [
     url: "https://www.nbcunicareers.com/careers",
   },
   {
-    name: "More Perfect Union",
-    url: "https://more-perfect-union-action.rippling-ats.com/",
-  },
-  {
     name: "New York Post / California Post",
     url: "https://dowjones.wd1.myworkdayjobs.com/en-US/New_York_Post_Careers",
   },
   {
+    name: "New York Public Radio (WNYC, Gothamist)",
+    url: "https://nypublicradio.org/job-openings/",
+  },
+  {
     name: "The New York Times",
     url: "https://www.nytco.com/careers/job-listings/?department=journalism",
+  },
+  {
+    name: "NPR",
+    url: "https://job-boards.greenhouse.io/nationalpublicradioinc",
   },
   {
     name: "Patch",
@@ -132,8 +172,20 @@ export const JOB_BOARDS = [
     url: "https://politico.wd108.myworkdayjobs.com/en-US/politico/",
   },
   {
+    name: "Prison Journalism Project",
+    url: "https://prisonjournalismproject.org/work-with-us/",
+  },
+  {
     name: "ProPublica",
     url: "https://job-boards.greenhouse.io/propublica",
+  },
+  {
+    name: "Radio Bilingüe",
+    url: "https://radiobilingue.org/en/employment",
+  },
+  {
+    name: "San Antonio Report",
+    url: "https://sanantonioreport.org/work-with-us/",
   },
   {
     name: "Semafor",
@@ -142,6 +194,14 @@ export const JOB_BOARDS = [
   {
     name: "Simons Foundation (Quanta Magazine, The Transmitter...)",
     url: "https://simonsfoundation.wd1.myworkdayjobs.com/en-US/simonsfoundationcareers",
+  },
+  {
+    name: "Slate",
+    url: "https://jobs.lever.co/slate",
+  },
+  {
+    name: "States Newsroom",
+    url: "https://statesnewsroom.com/staff-openings/",
   },
   {
     name: "Thomson Reuters",
@@ -164,12 +224,12 @@ export const JOB_BOARDS = [
     url: "https://wsj.jobs/job-category/editorialjournalism/jobs/",
   },
   {
-    name: "The Washington Sun",
-    url: "https://www.washingtonsun.com/about-us/jobs",
-  },
-  {
     name: "Warner Bros. Discovery (CNN, Bleacher Report)",
     url: "https://careers.wbd.com/global/en/search-results",
+  },
+  {
+    name: "The Washington Sun",
+    url: "https://www.washingtonsun.com/about-us/jobs",
   },
   {
     name: "Ziff Davis",
