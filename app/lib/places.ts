@@ -41,6 +41,7 @@ export const formatPlace = (
     const region = remoteRegion(location, title, company);
     return region ? `Remote, ${region}` : "Remote";
   }
+  if (/^tbd$/i.test(location)) return "Place not given";
   return clean(location) || "Place not given";
 };
 

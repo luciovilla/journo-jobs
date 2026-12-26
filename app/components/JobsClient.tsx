@@ -27,10 +27,7 @@ export const JobsClient = ({
   page: serverPage = 1,
 }: JobsClientProps) => {
   const {
-    titleFilter,
-    companyFilter,
-    locationFilter,
-    newOnlyFilter,
+    search,
     unknownFilters,
     isSearch,
     page,
@@ -39,30 +36,31 @@ export const JobsClient = ({
     nextJobs,
     pageHref,
     filteredJobs,
-    locationOptions,
-    companyStats,
+    options,
     handleTitleChange,
     handleCompanyChange,
     handleLocationChange,
     handleNewOnlyChange,
     clearSearch,
     goToPage,
-  } = useJobFilters(jobs, serverPage);
+  } = useJobFilters(jobs, serverPage, lastChecked);
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const count = filteredJobs.length;
-  const search = {
-    title: titleFilter,
-    company: companyFilter,
-    location: locationFilter,
-    newOnly: newOnlyFilter,
-  };
 
   // Pages change without a page load, so the tab title has to follow.
   useEffect(() => {
     document.title = page > 1 ? `Newsroom Jobs, page ${page}` : "Newsroom Jobs";
   }, [page]);
+
+  // On a phone the filters stay in reach, so a choice can come from far down.
+  const fromTheTop =
+    <T,>(change: (value: T) => void) =>
+    (value: T) => {
+      change(value);
+      window.scrollTo(0, 0);
+    };
 
   const clear = () => {
     clearSearch();
@@ -109,7 +107,7 @@ export const JobsClient = ({
             )
           ) : (
             <>
-              From {companyStats.length} employers
+              From {options.companies.length} employers
               {lastChecked !== null &&
                 `, checked ${formatCheckedDay(lastChecked)}`}
               .
@@ -119,16 +117,12 @@ export const JobsClient = ({
 
         <StaleNotice lastChecked={lastChecked} />
         <JobFilters
-          companyFilter={companyFilter}
-          companyStats={companyStats}
-          locationFilter={locationFilter}
-          locationOptions={locationOptions}
-          newOnlyFilter={newOnlyFilter}
-          onCompanyChange={handleCompanyChange}
-          onLocationChange={handleLocationChange}
-          onNewOnlyChange={handleNewOnlyChange}
+          onCompanyChange={fromTheTop(handleCompanyChange)}
+          onLocationChange={fromTheTop(handleLocationChange)}
+          onNewOnlyChange={fromTheTop(handleNewOnlyChange)}
           onTitleChange={handleTitleChange}
-          titleFilter={titleFilter}
+          options={options}
+          search={search}
         />
 
         {unknownFilters.length > 0 && (
@@ -161,7 +155,7 @@ export const JobsClient = ({
           )}
           <div>
             {count > 0 ? (
-              <JobList jobs={pageJobs} match={titleFilter.trim()} />
+              <JobList jobs={pageJobs} match={search.title.trim()} />
             ) : (
               <NoMatches onClear={clear} />
             )}

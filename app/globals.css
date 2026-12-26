@@ -52,9 +52,79 @@
     }
   }
 
-  select {
-    appearance: none;
+  /* The arrow on a button that opens a list */
+  .menu {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%23101316' stroke-width='1.7'%3E%3Cpath d='m1 1.5 4 4 4-4'/%3E%3C/svg%3E")
       right 2px center no-repeat;
+  }
+
+  /* A filter's list: a sheet from the bottom of a phone, else under its button */
+  .sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 12px 12px 0 0;
+    background: white;
+    color: inherit;
+
+    &::backdrop {
+      background: rgb(16 19 22 / 0.4);
+    }
+
+    @media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+      transition: translate 0.2s ease-out;
+
+      @starting-style {
+        &[open] {
+          translate: 0 4rem;
+        }
+      }
+    }
+
+    @media (width >= 48rem) {
+      position: absolute;
+      inset: var(--top, 0) auto auto var(--left, 0);
+      width: 20rem;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      box-shadow: 0 8px 28px rgb(16 19 22 / 0.12);
+
+      &::backdrop {
+        background: none;
+      }
+    }
+  }
+
+  /*
+   * On a phone the search box scrolls away and the filters under it stay. Not
+   * with very large text, where they would cover too much of the list.
+   */
+  @media (22rem <= width < 48rem) and (height >= 30rem) {
+    html {
+      scroll-padding-top: 3.5rem;
+    }
+
+    html:has(.sheet[open]) {
+      overflow: hidden;
+    }
+
+    .filters {
+      position: sticky;
+      top: -3.5rem;
+      z-index: 10;
+
+      /* Jobs fade out under the filters instead of being cut off. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 100% 0 auto;
+        height: 1rem;
+        background: linear-gradient(white, rgb(255 255 255 / 0));
+        pointer-events: none;
+      }
+    }
   }
 }

@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { useNow } from "@/hooks/useNow";
 import { setUrl, useUrl } from "@/hooks/useUrl";
 import { buildCompanySlugs } from "@/lib/companies";
-import { type Job, PAGE_SIZE, getCompanyStats, isNewJob } from "@/lib/jobs";
+import { filterOptions, matchesSearch } from "@/lib/filters";
+import { type Job, PAGE_SIZE } from "@/lib/jobs";
 import {
   type JobSearch,
   pageUrl,
@@ -23,7 +25,12 @@ const EMPTY_SEARCH: JobSearch = {
   newOnly: false,
 };
 
-export function useJobFilters(jobs: Job[], serverPage: number) {
+export function useJobFilters(
+  jobs: Job[],
+  serverPage: number,
+  lastChecked: number | null,
+) {
+  const now = useNow(lastChecked ?? 0);
   const { path, query } = useUrl(pageUrl("", false, serverPage));
 
   const slugs = useMemo(
@@ -91,26 +98,25 @@ export function useJobFilters(jobs: Job[], serverPage: number) {
     }, TYPING_DELAY_MS);
   };
 
-  const handleCompanyChange = (company: string) => {
-    const keepsLocation =
-      !company ||
-      jobs.some(
-        (job) =>
-          job.company === company && job.canonicalLocation === locationFilter,
-      );
-    updateSearch({ company, location: keepsLocation ? locationFilter : "" });
-  };
+  const search = useMemo(
+    () => ({
+      title: titleFilter,
+      company: companyFilter,
+      location: locationFilter,
+      newOnly: newOnlyFilter,
+    }),
+    [titleFilter, companyFilter, locationFilter, newOnlyFilter],
+  );
 
-  const filteredJobs = useMemo(() => {
-    const title = titleFilter.toLowerCase().trim();
-    return jobs.filter(
-      (job) =>
-        job.title.toLowerCase().includes(title) &&
-        (!companyFilter || job.company === companyFilter) &&
-        (!locationFilter || job.canonicalLocation === locationFilter) &&
-        (!newOnlyFilter || isNewJob(job)),
-    );
-  }, [jobs, titleFilter, companyFilter, locationFilter, newOnlyFilter]);
+  const filteredJobs = useMemo(
+    () => jobs.filter((job) => matchesSearch(job, search, now)),
+    [jobs, search, now],
+  );
+
+  const options = useMemo(
+    () => filterOptions(jobs, search, now),
+    [jobs, search, now],
+  );
 
   const isSearch = Boolean(
     titleFilter.trim() || companyFilter || locationFilter || newOnlyFilter,
@@ -118,41 +124,8 @@ export function useJobFilters(jobs: Job[], serverPage: number) {
   const pageCount = Math.max(1, Math.ceil(filteredJobs.length / PAGE_SIZE));
   const page = draft.pending ? 1 : Math.min(readPage(path, query), pageCount);
 
-  const locationOptions = useMemo(
-    () =>
-      [
-        ...new Set(
-          jobs
-            .filter((job) => !companyFilter || job.company === companyFilter)
-            .map((job) => job.canonicalLocation),
-        ),
-        // A link can pair an employer with a place it has no jobs in. Keep the
-        // place in the menu so it still shows what is filtering the list.
-        locationFilter,
-      ]
-        .filter((location, i, all) => location && all.indexOf(location) === i)
-        .sort((a, b) => {
-          const tail = new Set([
-            "Hybrid",
-            "Remote",
-            "Several, not named",
-            "Not given",
-          ]);
-          const aLast = tail.has(a);
-          const bLast = tail.has(b);
-          if (aLast !== bLast) return aLast ? 1 : -1;
-          return a.localeCompare(b);
-        }),
-    [jobs, companyFilter, locationFilter],
-  );
-
-  const companyStats = useMemo(() => getCompanyStats(jobs), [jobs]);
-
   return {
-    titleFilter,
-    companyFilter,
-    locationFilter,
-    newOnlyFilter,
+    search,
     unknownFilters: unknown,
     isSearch,
     page,
@@ -161,10 +134,9 @@ export function useJobFilters(jobs: Job[], serverPage: number) {
     nextJobs: filteredJobs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
     pageHref: (target: number) => pageUrl(query, isSearch, target),
     filteredJobs,
-    locationOptions,
-    companyStats,
+    options,
     handleTitleChange,
-    handleCompanyChange,
+    handleCompanyChange: (company: string) => updateSearch({ company }),
     handleLocationChange: (location: string) => updateSearch({ location }),
     handleNewOnlyChange: (newOnly: boolean) => updateSearch({ newOnly }),
     clearSearch: () => updateSearch(EMPTY_SEARCH),

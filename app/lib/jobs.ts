@@ -215,7 +215,7 @@ export function canonicalizeLocation(location: string): string {
     return "Atlanta, GA";
   }
 
-  return location.trim() || "Not given";
+  return normalized === "tbd" ? "Not given" : location.trim() || "Not given";
 }
 
 /** Newest on this board first. Within a day, newest employer date first. */
@@ -243,24 +243,6 @@ export function parseJobs(payload: unknown): JobFeed {
 export const PAGE_SIZE = 25;
 export const NEW_JOB_DAYS = 7;
 
-export function isNewJob(job: Job): boolean {
-  return (
-    job.listedAt !== null &&
-    daysBetween(job.listedAt, Date.now()) < NEW_JOB_DAYS
-  );
-}
-
-export function getCompanyStats(
-  jobs: Job[],
-): Array<{ company: string; count: number }> {
-  const counts = new Map<string, number>();
-
-  for (const job of jobs) {
-    const current = counts.get(job.company) ?? 0;
-    counts.set(job.company, current + 1);
-  }
-
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([company, count]) => ({ company, count }));
+export function isNewJob(job: Job, now: number): boolean {
+  return job.listedAt !== null && daysBetween(job.listedAt, now) < NEW_JOB_DAYS;
 }
