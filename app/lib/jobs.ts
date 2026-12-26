@@ -7,7 +7,8 @@ import {
 } from "./dates";
 import { formatPlace, isUnnamedPlace } from "./places";
 
-export type RawJob = {
+/** One row of the n8n feed */
+type RawJob = {
   id?: number | string | null;
   url?: string | null;
   company?: string | null;
@@ -17,7 +18,6 @@ export type RawJob = {
   title?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
-  [key: string]: unknown;
 };
 
 export type Job = {
@@ -46,60 +46,15 @@ export type JobFeed = {
   lastChecked: number | null;
 };
 
-function pickString(source: RawJob, keys: string[], fallback = ""): string {
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === "string" && value.trim()) {
-      return value.trim();
-    }
-  }
-  return fallback;
-}
-
-function pickId(source: RawJob, keys: string[], fallback: string): string {
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === "string" && value.trim()) {
-      return value.trim();
-    }
-    if (typeof value === "number" && Number.isFinite(value)) {
-      return String(value);
-    }
-  }
-  return fallback;
+function text(value: unknown, fallback = ""): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
 }
 
 function toArray(payload: unknown): RawJob[] {
-  if (Array.isArray(payload)) {
-    return payload.filter((item): item is RawJob =>
-      Boolean(item && typeof item === "object"),
-    );
-  }
-
-  if (!payload || typeof payload !== "object") {
-    return [];
-  }
-
-  const obj = payload as Record<string, unknown>;
-  const candidates = [
-    "jobs",
-    "data",
-    "results",
-    "items",
-    "listings",
-    "records",
-  ];
-
-  for (const key of candidates) {
-    const value = obj[key];
-    if (Array.isArray(value)) {
-      return value.filter((item): item is RawJob =>
-        Boolean(item && typeof item === "object"),
-      );
-    }
-  }
-
-  return [];
+  if (!Array.isArray(payload)) return [];
+  return payload.filter((item): item is RawJob =>
+    Boolean(item && typeof item === "object"),
+  );
 }
 
 function readTime(value: unknown): number | null {
@@ -108,39 +63,17 @@ function readTime(value: unknown): number | null {
 }
 
 function normalizeJob(raw: RawJob, index: number, thisYear: string) {
-  const id = pickId(raw, ["id", "jobId", "uuid", "slug"], `job-${index}`);
-  const title = pickString(
-    raw,
-    ["title", "jobTitle", "position", "role", "name"],
-    "Untitled role",
-  );
-  const company = pickString(
-    raw,
-    ["company", "companyName", "employer", "organization"],
-    "Unknown company",
-  );
-  const city = pickString(raw, ["city"]);
-  const state = pickString(raw, ["state", "region"]);
-  const country = pickString(raw, ["country"]);
-
-  const fallbackLocation = [city, state, country].filter(Boolean).join(", ");
-  const location = pickString(
-    raw,
-    ["location", "jobLocation", "place"],
-    fallbackLocation,
-  );
-
-  const url = pickString(raw, [
-    "url",
-    "jobUrl",
-    "link",
-    "applyUrl",
-    "apply_link",
-  ]);
+  const id =
+    typeof raw.id === "number" && Number.isFinite(raw.id)
+      ? String(raw.id)
+      : text(raw.id, `job-${index}`);
+  const title = text(raw.title, "Untitled role");
+  const company = text(raw.company, "Unknown company");
+  const location = text(raw.location);
+  const url = text(raw.url);
 
   const employerDate = readEmployerDate(
-    pickString(raw, ["updated_at"]) ||
-      pickString(raw, ["first_published", "firstPublished"]),
+    text(raw.updated_at) || text(raw.first_published),
   );
   const listedAt = readTime(raw.createdAt);
 
@@ -162,7 +95,7 @@ function normalizeJob(raw: RawJob, index: number, thisYear: string) {
   };
 }
 
-export function canonicalizeLocation(location: string): string {
+function canonicalizeLocation(location: string): string {
   if (isUnnamedPlace(location)) return "Several, not named";
 
   const normalized = location

@@ -8,7 +8,7 @@ export type JobSearch = {
   newOnly: boolean;
 };
 
-export type SearchSlugs = {
+type SearchSlugs = {
   companies: Map<string, string>;
   locations: Map<string, string>;
 };

@@ -19,6 +19,12 @@ Thanks for helping out. Here's what you need to know.
 6. Run `pnpm lint` and `pnpm build` to verify nothing is broken
 7. Open a pull request
 
+## Conventions
+
+- Define components with `const`: `export const Foo = () => ...`
+- Use the colors defined in `app/globals.css`, such as `text-(--ink)`, rather than raw colors.
+- Biome formats and sorts imports. Run `pnpm format` before you commit.
+
 ## Adding a job board
 
 To suggest a new company/job board to track:
