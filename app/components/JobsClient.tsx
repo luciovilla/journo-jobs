@@ -33,7 +33,6 @@ export const JobsClient = ({
     page,
     pageCount,
     pageJobs,
-    nextJobs,
     pageHref,
     filteredJobs,
     options,
@@ -164,7 +163,6 @@ export const JobsClient = ({
 
         <Pagination
           jobCount={count}
-          nextJobs={nextJobs}
           onPage={openPage}
           page={page}
           pageCount={pageCount}

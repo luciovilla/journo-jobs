@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from "react";
 
-import { type Job, PAGE_SIZE } from "@/lib/jobs";
+import { PAGE_SIZE } from "@/lib/jobs";
 
 type PageLinkProps = {
   page: number;
@@ -58,16 +58,6 @@ const pagesToShow = (page: number, pageCount: number) => {
   return [1, 0, page - 1, page, page + 1, 0, pageCount];
 };
 
-/** "Added Dec 22 to Dec 7", so readers know if the next page is worth it. */
-const daysOf = (jobs: Job[]) => {
-  const days = jobs
-    .filter((job) => job.listedAt !== null)
-    .map((job) => job.listedLabel);
-  if (days.length === 0) return null;
-  const [first, last] = [days[0], days[days.length - 1]];
-  return first === last ? `Added ${first}` : `Added ${first} to ${last}`;
-};
-
 /** Opens every page after the first, like a story that jumps from page one. */
 export const ContinuedFrom = ({
   page,
@@ -94,21 +84,18 @@ export const ContinuedFrom = ({
 type PaginationProps = PageLinkProps & {
   pageCount: number;
   jobCount: number;
-  nextJobs: Job[];
 };
 
 export const Pagination = ({
   page,
   pageCount,
   jobCount,
-  nextJobs,
   ...link
 }: PaginationProps) => {
   if (pageCount < 2) return null;
 
   const first = (page - 1) * PAGE_SIZE + 1;
   const last = Math.min(page * PAGE_SIZE, jobCount);
-  const nextDays = daysOf(nextJobs);
 
   return (
     <nav
@@ -130,11 +117,6 @@ export const Pagination = ({
               Continued on page {page + 1}
               <span aria-hidden="true"> →</span>
             </span>
-            {nextDays && (
-              <span className="mt-1 block text-[0.9375rem] text-(--muted)">
-                {nextDays}
-              </span>
-            )}
           </PageLink>
         ) : (
           <p className="py-1 text-2xl leading-8 font-semibold tracking-tight md:py-0">
