@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #101316;
+  --muted: #4c545b;
+  --line: #e3e7e9;
+  --panel: #f0f2f3;
+  /* Borders of fields and controls */
+  --control: #717a82;
+  /* Only marks what is the reader's: matched words, chosen filters */
+  --mark: #ffe94d;
+  /* Keyboard focus only */
+  --focus: #0b57d0;
+  /* Old or failed listings only */
+  --warn: #8a3300;
+  --warn-wash: #ffefdc;
+}
+
+@theme inline {
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* A yellow line under the reader's own words, drawn behind the letters */
+  mark {
+    background:
+      linear-gradient(var(--mark), var(--mark)) no-repeat 0 92% / 100% 0.18em;
+    box-decoration-break: clone;
+    color: inherit;
+  }
+
+  /* Pointing at a job runs a highlighter over its title. */
+  .marker {
+    background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 0 / 0 100%;
+  }
+
+  @media (hover: hover) {
+    .marker:hover,
+    .group:hover .marker {
+      background-size: 100% 100%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .marker {
+        transition: background-size 0.25s ease-out;
+      }
+    }
+  }
+
+  select {
+    appearance: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' fill='none' stroke='%23101316' stroke-width='1.7'%3E%3Cpath d='m1 1.5 4 4 4-4'/%3E%3C/svg%3E")
+      right 2px center no-repeat;
+  }
+}
