@@ -34,6 +34,12 @@ export type Job = {
   listedLabel: string;
 };
 
+/** What a row needs to show and open a job */
+export type RowJob = Pick<Job, "id" | "title" | "company" | "place" | "url">;
+
+/** Survives a job leaving the feed and coming back with a new id. */
+export const jobKey = ({ id, url }: Pick<RowJob, "id" | "url">) => url || id;
+
 export type JobFeed = {
   jobs: Job[];
   /** When the newest collection ran */

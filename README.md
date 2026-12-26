@@ -9,6 +9,7 @@ Open newsroom jobs from news organizations, gathered in one place. Built by [Luc
 - Lists jobs by the day they were added, newest first
 - Searches job titles, and filters by employer, place and the past 7 days
 - Keeps every search in the web address, so it can be shared or bookmarked
+- Saves jobs in the reader's own browser, with no account
 - Links straight to the employer's own posting
 - Warns readers when the listings have not been refreshed lately
 - Points to [other job boards](https://jobs.luciovilla.com/job-boards) worth checking
@@ -71,14 +72,15 @@ pnpm format  # format code with Biome
 
 ## Where things are
 
-| Path                    | What is there                                             |
-| ----------------------- | --------------------------------------------------------- |
-| `app/lib/feed.ts`       | Fetches the feed and keeps a cached copy                  |
-| `app/lib/jobs.ts`       | Turns the feed into one consistent format                 |
-| `app/lib/places.ts`     | Tidies place names                                        |
-| `app/lib/search.ts`     | Reads and writes searches in the web address              |
-| `app/lib/job-boards.ts` | The list on the Job boards page                           |
-| `app/components/`       | The interface                                             |
+| Path                        | What is there                                |
+| --------------------------- | -------------------------------------------- |
+| `app/lib/feed.ts`           | Fetches the feed and keeps a cached copy     |
+| `app/lib/jobs.ts`           | Turns the feed into one consistent format    |
+| `app/lib/places.ts`         | Tidies place names                           |
+| `app/lib/search.ts`         | Reads and writes searches in the web address |
+| `app/hooks/useSavedJobs.ts` | Keeps saved jobs in the browser              |
+| `app/lib/job-boards.ts`     | The list on the Job boards page              |
+| `app/components/`           | The interface                                |
 
 ## Contributing
 

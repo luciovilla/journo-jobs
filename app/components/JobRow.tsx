@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 
-import type { Job } from "@/lib/jobs";
+import type { RowJob } from "@/lib/jobs";
+import { quietRowButton } from "@/lib/styles";
+import { SaveButton } from "./SaveButton";
 
 const Highlight = ({ text, match }: { text: string; match: string }) => {
   const start = match ? text.toLowerCase().indexOf(match.toLowerCase()) : -1;
@@ -17,7 +19,14 @@ const Highlight = ({ text, match }: { text: string; match: string }) => {
   );
 };
 
-export const JobRow = ({ job, match }: { job: Job; match: string }) => {
+type JobRowProps = {
+  job: RowJob;
+  match: string;
+  /** A warning about the listing */
+  note?: string;
+};
+
+export const JobRow = ({ job, match, note }: JobRowProps) => {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
@@ -61,35 +70,45 @@ export const JobRow = ({ job, match }: { job: Job; match: string }) => {
           <span aria-hidden="true"> · </span>
           <span className="sr-only">, </span>
           {job.place}
+          {note && (
+            <>
+              <span aria-hidden="true"> · </span>
+              <span className="sr-only">, </span>
+              <span className="text-(--warn)">{note}</span>
+            </>
+          )}
         </p>
       </div>
-      {job.url && (
-        <button
-          aria-label={copied ? "Link copied" : `Share ${job.title}`}
-          className="relative -mr-3 hidden cursor-pointer p-3 text-(--control) hover:text-(--ink) focus-visible:opacity-100 md:block lg:opacity-0 lg:group-hover:opacity-100 lg:pointer-coarse:opacity-100"
-          onClick={handleShare}
-          title="Share"
-          type="button"
-        >
-          <svg
-            aria-hidden="true"
-            fill="none"
-            height="17"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="1.6"
-            viewBox="0 0 17 17"
-            width="17"
+      <div className="relative -mr-3.5 flex">
+        {job.url && (
+          <button
+            aria-label={copied ? "Link copied" : `Share ${job.title}`}
+            className={`${quietRowButton} hidden md:grid`}
+            onClick={handleShare}
+            title="Share"
+            type="button"
           >
-            {copied ? (
-              <path d="m3 9 4 4 7.5-8.5" />
-            ) : (
-              <path d="M8.5 10.5v-9M5.3 4.3l3.2-2.8 3.2 2.8M5 7H3v8.5h11V7h-2" />
-            )}
-          </svg>
-        </button>
-      )}
+            <svg
+              aria-hidden="true"
+              fill="none"
+              height="17"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.6"
+              viewBox="0 0 17 17"
+              width="17"
+            >
+              {copied ? (
+                <path d="m3 9 4 4 7.5-8.5" />
+              ) : (
+                <path d="M8.5 10.5v-9M5.3 4.3l3.2-2.8 3.2 2.8M5 7H3v8.5h11V7h-2" />
+              )}
+            </svg>
+          </button>
+        )}
+        <SaveButton job={job} />
+      </div>
     </li>
   );
 };
