@@ -158,6 +158,7 @@ export function useJobFilters(jobs: Job[], serverPage: number) {
     page,
     pageCount,
     pageJobs: filteredJobs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    nextJobs: filteredJobs.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
     pageHref: (target: number) => pageUrl(query, isSearch, target),
     filteredJobs,
     locationOptions,

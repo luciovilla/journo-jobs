@@ -1,90 +1,171 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
-type PaginationProps = {
+import { type Job, PAGE_SIZE } from "@/lib/jobs";
+
+type PageLinkProps = {
   page: number;
-  pageCount: number;
   pageHref: (page: number) => string;
   onPage: (page: number) => void;
 };
 
-/** The first and last page, and the pages around this one. 0 marks a gap. */
-const pagesToShow = (page: number, pageCount: number) => {
-  const near = [1, page - 1, page, page + 1, pageCount].filter(
-    (n, i, all) => n >= 1 && n <= pageCount && all.indexOf(n) === i,
-  );
-  return near.flatMap((n, i) => {
-    const skipped = n - (near[i - 1] ?? 0) - 1;
-    if (skipped === 1) return [n - 1, n];
-    return skipped > 1 ? [0, n] : [n];
-  });
-};
-
-const box =
-  "inline-flex min-h-11 min-w-10 items-center justify-center rounded-[2px] px-2 text-[0.9375rem] font-semibold sm:min-h-9 sm:min-w-9";
-
-const step =
-  "inline-flex min-h-11 items-center px-2 text-[0.9375rem] font-semibold text-(--ink) underline underline-offset-4 hover:decoration-2 sm:min-h-9";
-
-export const Pagination = ({
-  page,
-  pageCount,
-  pageHref,
+const PageLink = ({
+  children,
+  className,
+  current,
   onPage,
-}: PaginationProps) => {
-  if (pageCount < 2) return null;
-
-  const handleClick = (event: MouseEvent, target: number) => {
+  page,
+  pageHref,
+  rel,
+}: PageLinkProps & {
+  children: ReactNode;
+  className: string;
+  current?: boolean;
+  rel?: "next" | "prev";
+}) => {
+  const handleClick = (event: MouseEvent) => {
     // The jobs are already here, so only a new tab needs a real page load.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
     }
     event.preventDefault();
-    onPage(target);
+    onPage(page);
   };
+
+  return (
+    <a
+      aria-current={current ? "page" : undefined}
+      className={className}
+      href={pageHref(page)}
+      onClick={handleClick}
+      rel={rel}
+    >
+      {children}
+    </a>
+  );
+};
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+/**
+ * The first and last page, and the pages around this one. 0 marks a gap. A long
+ * list always fills seven places, so the numbers stay put from page to page.
+ */
+const pagesToShow = (page: number, pageCount: number) => {
+  if (pageCount <= 7) return range(1, pageCount);
+  if (page <= 4) return [...range(1, 5), 0, pageCount];
+  if (page >= pageCount - 3) return [1, 0, ...range(pageCount - 4, pageCount)];
+  return [1, 0, page - 1, page, page + 1, 0, pageCount];
+};
+
+/** "Added Dec 22 to Dec 7", so readers know if the next page is worth it. */
+const daysOf = (jobs: Job[]) => {
+  const days = jobs
+    .filter((job) => job.listedAt !== null)
+    .map((job) => job.listedLabel);
+  if (days.length === 0) return null;
+  const [first, last] = [days[0], days[days.length - 1]];
+  return first === last ? `Added ${first}` : `Added ${first} to ${last}`;
+};
+
+/** Opens every page after the first, like a story that jumps from page one. */
+export const ContinuedFrom = ({
+  page,
+  pageCount,
+  ...link
+}: PageLinkProps & { pageCount: number }) => (
+  <p className="mb-7 text-[0.9375rem] leading-6 md:mb-9 md:grid md:grid-cols-[11rem_minmax(0,1fr)]">
+    <span className="mr-3 text-(--muted) md:mr-0">
+      Page {page} of {pageCount}
+    </span>
+    <span>
+      <PageLink
+        {...link}
+        className="-my-2.5 inline-block py-2.5 font-medium underline underline-offset-3 hover:decoration-2"
+        page={page - 1}
+        rel="prev"
+      >
+        Continued from page {page - 1}
+      </PageLink>
+    </span>
+  </p>
+);
+
+type PaginationProps = PageLinkProps & {
+  pageCount: number;
+  jobCount: number;
+  nextJobs: Job[];
+};
+
+export const Pagination = ({
+  page,
+  pageCount,
+  jobCount,
+  nextJobs,
+  ...link
+}: PaginationProps) => {
+  if (pageCount < 2) return null;
+
+  const first = (page - 1) * PAGE_SIZE + 1;
+  const last = Math.min(page * PAGE_SIZE, jobCount);
+  const nextDays = daysOf(nextJobs);
 
   return (
     <nav
       aria-label="Pages of jobs"
-      className="flex flex-wrap items-center gap-1 border-t border-(--line) pt-7 md:pl-44"
+      className="border-t border-(--line) pt-7 md:grid md:grid-cols-[11rem_minmax(0,1fr)] md:pt-9"
     >
-      {pagesToShow(page, pageCount).map((n, i) =>
-        n === 0 ? (
-          <span aria-hidden="true" className="px-1" key={`gap-${i > 2}`}>
-            …
-          </span>
-        ) : (
-          <a
-            aria-current={n === page ? "page" : undefined}
-            className={`${box} ${n === page ? "bg-(--ink) text-white" : "text-(--ink) hover:bg-(--panel)"}`}
-            href={pageHref(n)}
-            key={n}
-            onClick={(event) => handleClick(event, n)}
+      <p className="text-[0.9375rem] leading-6 text-(--muted) md:pt-1">
+        {first === last ? first : `${first}–${last}`} of {jobCount}
+      </p>
+      <div className="flex flex-col gap-x-8 gap-y-5 md:flex-row md:items-start md:justify-between">
+        {page < pageCount ? (
+          <PageLink
+            {...link}
+            className="group block py-1 md:py-0"
+            page={page + 1}
+            rel="next"
           >
-            <span className="sr-only">Page </span>
-            {n}
-          </a>
-        ),
-      )}
-      {page > 1 && (
-        <a
-          className={step}
-          href={pageHref(page - 1)}
-          onClick={(event) => handleClick(event, page - 1)}
-          rel="prev"
-        >
-          Previous page
-        </a>
-      )}
-      {page < pageCount && (
-        <a
-          className={step}
-          href={pageHref(page + 1)}
-          onClick={(event) => handleClick(event, page + 1)}
-          rel="next"
-        >
-          Next page
-        </a>
-      )}
+            <span className="marker text-2xl leading-8 font-semibold tracking-tight">
+              Continued on page {page + 1}
+              <span aria-hidden="true"> →</span>
+            </span>
+            {nextDays && (
+              <span className="mt-1 block text-[0.9375rem] text-(--muted)">
+                {nextDays}
+              </span>
+            )}
+          </PageLink>
+        ) : (
+          <p className="py-1 text-2xl leading-8 font-semibold tracking-tight md:py-0">
+            End of the list
+          </p>
+        )}
+        <ul className="-ml-3.5 flex flex-wrap tabular-nums md:shrink-0 md:flex-nowrap md:-mt-1.5 md:-mr-3.5 md:ml-0">
+          {pagesToShow(page, pageCount).map((n, i) => (
+            <li key={n || `gap-${i}`}>
+              {n === 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-11 w-10 items-center justify-center text-(--muted)"
+                >
+                  …
+                </span>
+              ) : (
+                <PageLink
+                  {...link}
+                  className="inline-flex h-11 w-10 items-center justify-center text-base text-(--muted) underline-offset-6 hover:text-(--ink) hover:underline aria-[current=page]:font-semibold aria-[current=page]:text-(--ink) aria-[current=page]:underline aria-[current=page]:decoration-2"
+                  current={n === page}
+                  page={n}
+                >
+                  <span className="sr-only">Page </span>
+                  {n}
+                </PageLink>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 };
